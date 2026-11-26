@@ -1,0 +1,19 @@
+## Indicateurs disponibles
+
+| ID | Libellé | Source | Type | Unité | Carte | URL |
+|---|---|---|---|---|---|---|
+| i034 | Taux de précarité énergétique liée au logement | Territoires du futur | lecture directe | % | https://territoiresaufutur.org/carte?indicator=part_precarite_logement&scale=epci | https://territoiresaufutur.org/api/epcis/{siren} |
+| i043 | Part des logements "passoires énergétiques" (F/G) | Territoires du futur | lecture directe | % | https://territoiresaufutur.org/carte?indicator=passoires_thermiques&scale=epci | https://territoiresaufutur.org/api/epcis/{siren} |
+| i044 | Part des résidences principales chauffées au gaz ou au fioul | Territoires du futur | addition | % | https://territoiresaufutur.org/carte?indicator=chauffage_logement_fossile&scale=epci | https://territoiresaufutur.org/api/epcis/{siren} |
+| i049 | Taux de précarité énergétique mobilité | Territoires du futur | lecture directe | % | https://territoiresaufutur.org/carte?indicator=part_precarite_carburant&scale=epci | https://territoiresaufutur.org/api/epcis/{siren} |
+| i054 | Part du parc automobile local électrifié | Territoires du futur | lecture directe | % | https://territoiresaufutur.org/carte?indicator=voitures_electriques&scale=epci | https://territoiresaufutur.org/api/epcis/{siren} |
+| i064 | APL aux médecins généralistes de 65 ans et moins | Cartosanté, DREES | lecture directe | nb consultations/visites / an / hab | https://cartosante.atlasante.fr/#c=indicator&i=apl_mg.apl_65&s=2024&t=A01&view=map9 | https://data.drees.solidarites-sante.gouv.fr/explore/assets/530_l-accessibilite-potentielle-localisee-apl/ |
+| i067 | APL aux infirmiers de 65 ans et moins | Cartosanté, DREES | lecture directe | ETP pour 100000 hab | https://cartosante.atlasante.fr/#c=indicator&i=apl_inf.apl_65&s=2024&t=A01&view=map9 | https://data.drees.solidarites-sante.gouv.fr/explore/assets/530_l-accessibilite-potentielle-localisee-apl/ |
+| i068 | APL aux sage-femmes (de 65 ans et moins) | Cartosanté, DREES | lecture directe | ETP pour 100000 hab | https://cartosante.atlasante.fr/#c=indicator&i=apl_sf.apl_sf&s=2024&t=A01&view=map9 | https://data.drees.solidarites-sante.gouv.fr/explore/assets/530_l-accessibilite-potentielle-localisee-apl/ |
+| i069 | APL aux chirurgiens-dentistes de 65 ans et moins | Cartosanté, DREES | lecture directe | ETP pour 100000 hab | https://cartosante.atlasante.fr/#c=indicator&i=apl_cd.apl_65&s=2024&t=A01&view=map9 | https://data.drees.solidarites-sante.gouv.fr/explore/assets/530_l-accessibilite-potentielle-localisee-apl/ |
+| i085 | Part des emplois jugés "à risque" (transformation bas-carbone) | Territoires du futur | lecture directe | % | https://territoiresaufutur.org/carte?indicator=fragilisation_emploi_local&scale=epci | https://territoiresaufutur.org/api/epcis/{siren} |
+| i108 | Accessibilité théorique aux commerces alimentaires à vélo | Territoires du futur | calcul | % | https://territoiresaufutur.org/carte?indicator=trajet_alimentaire_motorise&scale=epci | https://territoiresaufutur.org/api/epcis/{siren} |
+| i110 | Évolution des actifs agricoles en 10 ans (2011–2022) | Territoires du futur | calcul | % | https://territoiresaufutur.org/carte?indicator=etp_agricole&scale=epci | https://territoiresaufutur.org/api/epcis/{siren} |
+| i171 | Nombre d’épiceries et supérettes par commune | INSEE | lecture directe | Nombre | https://statistiques-locales.insee.fr/#c=indicator&i=ds_bpe.facilities_b201_b202&s=2025&t=A01&view=map4 | https://api.insee.fr/melodi/data/DS_BPE?FACILITY_DOM=B&FACILITY_SDOM=B2&FACILITY_TYPE=B202&FACILITY_TYPE=B201&GEO=EPCI |
+| i174 | Nombre de commissariats de police et d’unités de gendarmerie par commune | INSEE | lecture directe | Nombre | https://statistiques-locales.insee.fr/#c=indicator&i=ds_bpe.facilities_a104_a140&s=2025&t=A01&view=map4 | https://api.insee.fr/melodi/data/DS_BPE?FACILITY_DOM=A&FACILITY_SDOM=A1&FACILITY_TYPE=A101&FACILITY_TYPE=A140&GEO=EPCI |
+
