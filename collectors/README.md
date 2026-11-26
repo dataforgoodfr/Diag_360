@@ -1,4 +1,4 @@
-# diag360
+# Diag360
 
 Collecte et agrégation d'indicateurs territoriaux français à l'échelle des **EPCI** (établissements publics de coopération intercommunale), destinés à alimenter le diagnostic diag360.
 
@@ -6,7 +6,7 @@ Chaque indicateur est produit par un script qui interroge une source publique (I
 
 ## Indicateurs disponibles
 
-- [collectors/indicateurs.md](collectors/README.md)
+- [indicateurs.md](README.md)
 
 ## Installation
 
@@ -113,6 +113,10 @@ Principes :
 ## Ajouter un indicateur
 
 Ajouter un module : créer `src/diag360/<source>_indicators.py` avec un `main(argv: list[str] | None = None)`, déclarer l'entry point dans `pyproject.toml` `[project.scripts]`, l'ajouter à `MODULES` dans `run_all.py`, puis `uv sync`.
+
+Si d'autres librairies sont nécessaires: `uv add <lib_name>`, puis `uv lock`
+
+Ouvrir une PR avec le code additionnel.
 
 ```bash
 uv run diag360-<source>                   # tous les indicateurs
