@@ -6,7 +6,7 @@ Chaque indicateur est produit par un script qui interroge une source publique (I
 
 ## Indicateurs disponibles
 
-- [indicateurs.md](README.md)
+- [indicateurs.md](indicateurs.md)
 
 ## Installation
 
