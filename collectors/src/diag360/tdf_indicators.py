@@ -48,7 +48,6 @@ from logging import getLogger
 
 import pandas as pd
 from diag360.paths import PROCESSED_DIR, RAW_DIR, ensure_dirs
-from diag360.utils.checks import check_missing_epci
 from diag360.utils.epcis import get_list_siren
 from diag360.utils.files import save_output
 from diag360.utils.logger import configure_logging

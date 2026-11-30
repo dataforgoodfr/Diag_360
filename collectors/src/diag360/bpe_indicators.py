@@ -28,7 +28,6 @@ import urllib.request
 from dataclasses import dataclass
 from logging import getLogger
 
-from diag360.utils.epcis import get_list_siren
 import pandas as pd
 from diag360.paths import PROCESSED_DIR, ensure_dirs
 from diag360.utils.checks import check_missing_epci
