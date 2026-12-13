@@ -15,6 +15,7 @@ dependencies = [
 [project.scripts]
 diag360-bpe = "diag360.bpe_indicators:main"
 diag360-cartosante = "diag360.cartosante_indicators:main"
+diag360-oddett = "diag360.oddett_indicators:main"
 diag360-tdf = "diag360.tdf_indicators:main"
 diag360-merge = "diag360.merge_indicators:main"
 diag360-run-all = "diag360.run_all:main"

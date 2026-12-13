@@ -29,6 +29,7 @@ Chaque famille d'indicateurs a son entry point, plus deux commandes transverses 
 ```bash
 uv run diag360-bpe                      # indicateurs BPE (i171, i174)
 uv run diag360-cartosante               # indicateurs APL Cartosanté (i064, i067, i068, i069)
+uv run diag360-oddett                   # indicateurs ODDetT (i167)
 uv run diag360-tdf                      # indicateurs Territoires du Futur (i034, i043, i044, i049, i054, i085, i108, i110)
 
 uv run diag360-run-all                  # tous les indicateurs + fusion
@@ -94,6 +95,7 @@ src/diag360/
 ├─ paths.py                    # racine du projet, RAW_DIR / PROCESSED_DIR (env : DIAG360_ROOT)
 ├─ bpe_indicators.py           # config BPE (INDICATORS) + CLI
 ├─ cartosante_indicators.py    # config Cartosanté + CLI
+├─ oddett_indicators.py        # config ODDetT + CLI
 ├─ tdf_indicators.py           # config Territoires du Futur + CLI
 ├─ merge_indicators.py         # fusion + CLI
 ├─ run_all.py                  # orchestration + fusion
@@ -139,5 +141,6 @@ uv run diag360-run-all --no-merge --only bpe -d   # test rapide d'un module
 - INSEE — Statistiques locales / API Melodi, BPE : <https://statistiques-locales.insee.fr/> · <https://api.insee.fr/>
 - Cartosanté : <https://cartosante.atlasante.fr/>
 - data.gouv.fr — référentiels EPCI et communes
+- ODDetT — Indicateurs territoriaux de développement durable : <https://www.insee.fr/fr/statistiques/4505239>
 
 Vérifier les conditions de réutilisation des données auprès de chaque producteur.
