@@ -5,6 +5,7 @@ description = "Indicateurs territoriaux diag360 (INSEE, data.gouv…)"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
+    "geopandas>=1.1.4",
     "openpyxl>=3.1.5",
     "pandas>=2.3.3",
     "requests>=2.34.2",
@@ -18,6 +19,9 @@ diag360-cartosante = "diag360.cartosante_indicators:main"
 diag360-tdf = "diag360.tdf_indicators:main"
 diag360-merge = "diag360.merge_indicators:main"
 diag360-run-all = "diag360.run_all:main"
+diag360-i173 = "diag360.i173_indicators:main"
+diag360-i166 = "diag360.i166_indicators:main"
+diag360-i175 = "diag360.i175_indicators:main"
 
 
 [build-system]
@@ -26,3 +30,9 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["collectors/src/diag360"]
+
+[dependency-groups]
+dev = [
+    "ipdb>=0.13.13",
+    "pdbpp>=0.12.1",
+]

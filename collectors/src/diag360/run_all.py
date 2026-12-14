@@ -31,7 +31,14 @@ import sys
 from logging import getLogger
 from pathlib import Path
 
-from diag360 import bpe_indicators, cartosante_indicators, tdf_indicators
+from diag360 import (
+    bpe_indicators,
+    cartosante_indicators,
+    tdf_indicators,
+    i173_indicators,
+    i166_indicators,
+    i175_indicators,
+)
 from diag360.paths import PROCESSED_DIR, ensure_dirs
 from diag360.utils.files import OUTPUT_FORMATS
 from diag360.utils.logger import configure_logging
@@ -43,6 +50,9 @@ MODULES = [
     ("bpe", bpe_indicators),
     ("cartosante", cartosante_indicators),
     ("tdf", tdf_indicators),
+    ("i173", i173_indicators),
+    ("i166", i166_indicators),
+    ("i175", i175_indicators),
 ]
 
 
