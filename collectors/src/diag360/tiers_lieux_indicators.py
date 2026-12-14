@@ -35,16 +35,30 @@ import json
 import time
 import unicodedata
 from datetime import datetime, timezone
+from logging import getLogger
 from pathlib import Path
 
 import pandas as pd
 import requests
 from diag360.paths import PROCESSED_DIR, RAW_DIR, ensure_dirs
+from diag360.utils.checks import check_missing_epci
 from diag360.utils.files import save_output
+from diag360.utils.logger import configure_logging
+
+logger = getLogger(__name__)
 
 INDICATORS = {"i165": "Nombre de tiers-lieux ouverts pour 10 000 habitants"}
 
 API_LIEUX = "https://api.tiers-lieux.fr"
+FIELDS = (
+    "id",
+    "Identifiant_national",
+    "nom_tiers_lieu",
+    "adresse_nationale_ville",
+    "adresse_nationale_cp",
+    "adresse_nationale_insee",
+    "etat_du_projet",
+)
 
 
 def normaliser(x: object) -> str:
@@ -81,84 +95,84 @@ def get_json(session: requests.Session, url: str, **kwargs):
     raise RuntimeError(f"Impossible de récupérer {url} après 5 tentatives")
 
 
-def chercher_lieux(session, cache: Path, utiliser_cache: bool):
+def chercher_lieux(
+    session: requests.Session,
+    cache: Path,
+    utiliser_cache: bool,
+    inclure_tous_etats: bool = False,
+) -> list[dict]:
+    """Récupère les tiers-lieux et leurs codes INSEE depuis l'API."""
 
     if utiliser_cache and cache.exists():
-        return json.loads(cache.read_text(encoding="utf-8"))
+        logger.info("Lecture du cache : %s", cache)
+        lieux = json.loads(cache.read_text(encoding="utf-8"))
+    else:
+        params = {
+            "q": "*",
+            "limit": 5000,
+            "fields": ",".join(FIELDS),
+        }
 
-    # Limit max documenté de 5000, le endpoint renvoie 'hits'.
-    j = get_json(session, f"{API_LIEUX}/search", params={"q": "*", "limit": 5000})
-    lieux = j.get("hits")
+        # Par défaut, sélectionner uniquement les lieux ouverts.
+        if not inclure_tous_etats:
+            params["etat_projet"] = "Lieu ouvert"
+
+        logger.info("Extraction de l'annuaire national des tiers-lieux")
+
+        reponse = get_json(session, f"{API_LIEUX}/search", params=params)
+        lieux = reponse.get("hits")
 
     if not isinstance(lieux, list):
-        raise TypeError(f"Réponse API inattendue, clés : {list(j)}")
+        raise TypeError("Format inattendu pour les données de l'annuaire")
+
+    if not lieux:
+        raise RuntimeError("Aucun tiers-lieu extrait")
 
     if len(lieux) >= 5000:
         raise RuntimeError(
-            "Limite de 5000 atteinte : extraction non exhaustive. Ne pas publier l'indicateur."
+            "Limite de 5000 atteinte : extraction potentiellement incomplète."
         )
 
-    if not lieux:
-        raise RuntimeError("Aucun tiers-lieu extrait.")
+    if any(
+        not isinstance(lieu, dict) or not set(FIELDS).issubset(lieu) for lieu in lieux
+    ):
+        raise ValueError("Champs attendus absents dans les données de l'annuaire")
 
-    cache.write_text(json.dumps(lieux, ensure_ascii=False, indent=2), encoding="utf-8")
+    if not inclure_tous_etats and any(
+        normaliser(lieu["etat_du_projet"]) != "lieu ouvert" for lieu in lieux
+    ):
+        raise ValueError("La sélection contient des lieux non ouverts")
+
+    if not (utiliser_cache and cache.exists()):
+        cache.write_text(
+            json.dumps(lieux, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
 
     return lieux
 
 
-def extraire(
-    session,
-    bruts,
-    details: bool,
-    cache_details: Path | None = None,
-    utiliser_cache: bool = False,
-):
-    if utiliser_cache and cache_details and cache_details.exists():
-        return pd.read_csv(cache_details, dtype=str, keep_default_na=False)
+def extraire(bruts: list[dict]) -> pd.DataFrame:
+    """Transforme les données de l'annuaire en DataFrame."""
 
-    records = []
-
-    # 'adresse_nationale_insee' est présent sur la fiche détaillée, pas
-    # nécessairement dans /search. Ne solliciter les détails que pour les
-    # fiches qui manquent de code INSEE (max 5 requêtes / seconde).
-
-    for i, lieu in enumerate(bruts, start=1):
-        l = dict(lieu)
-
-        if details and not code(l.get("adresse_nationale_insee")):
-            ident = l.get("id")
-
-            if ident is None:
-                raise ValueError(
-                    f"identifiant API absent pour le lieu : "
-                    f"{l.get('nom_tiers_lieu', 'inconnu')}"
-                )
-
-            l = get_json(session, f"{API_LIEUX}/tiers-lieux/{ident}")
-            time.sleep(0.23)
-
-        records.append(
-            {
-                "identifiant": str(l.get("Identifiant_national") or l.get("id") or ""),
-                "nom_tiers_lieu": l.get("nom_tiers_lieu") or "",
-                "ville": l.get("adresse_nationale_ville") or "",
-                "code_postal": str(l.get("adresse_nationale_cp") or ""),
-                "code_insee_commune": code(l.get("adresse_nationale_insee")),
-                "etat_du_projet": str(l.get("etat_du_projet") or ""),
-                "fiche_valide": l.get("fiche_valide"),
-            }
-        )
-
-        if i % 500 == 0:
-            print(f"  {i}/{len(bruts)} fiches examinées", flush=True)
+    records = [
+        {
+            "identifiant": str(
+                lieu.get("Identifiant_national") or lieu.get("id") or ""
+            ),
+            "nom_tiers_lieu": lieu.get("nom_tiers_lieu") or "",
+            "ville": lieu.get("adresse_nationale_ville") or "",
+            "code_postal": str(lieu.get("adresse_nationale_cp") or ""),
+            "code_insee_commune": code(lieu.get("adresse_nationale_insee")),
+            "etat_du_projet": str(lieu.get("etat_du_projet") or ""),
+        }
+        for lieu in bruts
+    ]
 
     df = pd.DataFrame(records)
 
     if df.identifiant.eq("").any() or df.identifiant.duplicated().any():
-        raise ValueError("Identifiant vide ou dupliqué dans les fiches des lieux")
-
-    if cache_details:
-        df.to_csv(cache_details, index=False, encoding="utf-8-sig")
+        raise ValueError("Identifiant vide ou dupliqué dans les fiches de lieux")
 
     return df
 
@@ -302,6 +316,9 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--debug", "-d", action="store_true")
     args = p.parse_args(argv)
 
+    if argv is None:
+        configure_logging("DEBUG" if args.debug else "INFO")
+
     if args.indicators and args.indicators != ["i165"]:
         p.error("Ce module ne gère que l'indicateur i165")
 
@@ -318,28 +335,35 @@ def main(argv: list[str] | None = None) -> None:
     )
 
     # Extraction de l'annuaire national
-    session = requests.Session()
-    session.headers.update(
-        {
-            "User-Agent": "Diag360-i165/1.0 (analyse open-data)",
-            "Accept": "application/json",
-        }
+    cache = raw_dir / (
+        "annuaire_tous_etats.json"
+        if args.inclure_tous_etats
+        else "annuaire_ouverts.json"
     )
 
-    brut = chercher_lieux(
-        session,
-        raw_dir / "annuaire_brut.json",
-        args.cache,
-    )
+    with requests.Session() as session:
+        session.headers.update(
+            {
+                "User-Agent": "Diag360-i165/1.0 (analyse open-data)",
+                "Accept": "application/json",
+            }
+        )
 
-    print(f"Lieux renvoyés par l'API : {len(brut)}")
+        brut = chercher_lieux(
+            session,
+            cache,
+            args.cache,
+            inclure_tous_etats=args.inclure_tous_etats,
+        )
 
-    lieux = extraire(
-        session,
-        brut,
-        details=True,
-        cache_details=raw_dir / "annuaire_detail.csv",
-        utiliser_cache=args.cache,
+    logger.info("Lieux extraits de l'annuaire : %d", len(brut))
+
+    lieux = extraire(brut)
+
+    lieux.to_csv(
+        raw_dir / "annuaire_detail.csv",
+        index=False,
+        encoding="utf-8-sig",
     )
 
     # Calcul de l'indicateur
@@ -384,14 +408,13 @@ def main(argv: list[str] | None = None) -> None:
 
     bilan = {
         "date_calcul_utc": datetime.now(timezone.utc).isoformat(),
-        "date_cache_utc": (
-            datetime.fromtimestamp(
-                (raw_dir / "annuaire_detail.csv").stat().st_mtime,
-                tz=timezone.utc,
-            ).isoformat()
-        ),
+        "date_cache_utc": datetime.fromtimestamp(
+            cache.stat().st_mtime,
+            tz=timezone.utc,
+        ).isoformat(),
         "source": API_LIEUX,
         "annee_indicateur": 2026,
+        "filtre_api": None if args.inclure_tous_etats else "Lieu ouvert",
         "nombre_lieux_source": len(brut),
         "nombre_lieux_eligibles": (
             len(lieux)
@@ -411,21 +434,26 @@ def main(argv: list[str] | None = None) -> None:
         encoding="utf-8",
     )
 
-    print(json.dumps(bilan, indent=2, ensure_ascii=False))
+    logger.info("Bilan :\n%s", json.dumps(bilan, indent=2, ensure_ascii=False))
 
     # Contrôles finaux
+    check_missing_epci(resultats)
+
     if len(resultats) != epci["siren"].nunique():
-        raise ValueError("Nombre de collectivités incorrect")
+        raise ValueError("Nombre de collectivités incorrect.")
 
     if resultats["id_epci"].duplicated().any():
-        raise ValueError("Identifiants EPCI dupliqués")
+        raise ValueError("Identifiants EPCI dupliqués.")
 
     # Export standard Diag360
     save_output(resultats, PROCESSED_DIR / "i165")
 
-    print(f"Collectivités : {len(resultats)}")
-    print(f"Valeurs manquantes : {resultats['valeur_brute'].isna().sum()}")
-    print(resultats["valeur_brute"].describe())
+    logger.info("Collectivités : %d", len(resultats))
+    logger.info("Valeurs manquantes : %d", resultats["valeur_brute"].isna().sum())
+    logger.debug(
+        "Statistiques descriptives :\n%s",
+        resultats["valeur_brute"].describe(),
+    )
 
 
 if __name__ == "__main__":
