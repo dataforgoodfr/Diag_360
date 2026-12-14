@@ -30,6 +30,7 @@ Chaque famille d'indicateurs a son entry point, plus deux commandes transverses 
 uv run diag360-bpe                      # indicateurs BPE (i171, i174)
 uv run diag360-cartosante               # indicateurs APL Cartosanté (i064, i067, i068, i069)
 uv run diag360-tdf                      # indicateurs Territoires du Futur (i034, i043, i044, i049, i054, i085, i108, i110)
+uv run diag360-tiers-lieux              # tiers-lieux ouverts pour 10 000 habitants (i165)
 
 uv run diag360-run-all                  # tous les indicateurs + fusion
 uv run diag360-run-all i171 i064        # sélection (routée vers le bon module)
@@ -67,7 +68,7 @@ data/
 └─ merged/       # sorties fichiers de fusion
 ```
 
-Les téléchargements sont ignorés si le fichier existe déjà ; supprimez le fichier de `data/raw/` pour forcer un re-téléchargement.
+Pour les fichiers téléchargés avec `download_file`, supprimez le fichier de `data/raw/` pour forcer un re-téléchargement.
 
 ## Format des sorties
 
@@ -95,6 +96,7 @@ src/diag360/
 ├─ bpe_indicators.py           # config BPE (INDICATORS) + CLI
 ├─ cartosante_indicators.py    # config Cartosanté + CLI
 ├─ tdf_indicators.py           # config Territoires du Futur + CLI
+├─ tiers_lieux_indicators.py   # annuaire national des tiers-lieux + CLI
 ├─ merge_indicators.py         # fusion + CLI
 ├─ run_all.py                  # orchestration + fusion
 └─ utils/
@@ -138,6 +140,7 @@ uv run diag360-run-all --no-merge --only bpe -d   # test rapide d'un module
 
 - INSEE — Statistiques locales / API Melodi, BPE : <https://statistiques-locales.insee.fr/> · <https://api.insee.fr/>
 - Cartosanté : <https://cartosante.atlasante.fr/>
+- Annuaire national des tiers-lieux : <https://api.tiers-lieux.fr/>
 - data.gouv.fr — référentiels EPCI et communes
 
 Vérifier les conditions de réutilisation des données auprès de chaque producteur.
