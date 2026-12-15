@@ -4,8 +4,9 @@ Chaîne complète diag360 : exécution de tous les indicateurs puis fusion.
 Lance dans l'ordre :
   1. diag360.bpe_indicators        (i171, i174)
   2. diag360.cartosante_indicators (i064, i067, i068, i069)
-  3. diag360.tdf_indicators (i034, i043, ...)
-  4. diag360.merge_outputs         (fusion des CSV, sauf --no-merge)
+  3. diag360.solar_indicators      (i176)
+  4. diag360.tdf_indicators        (i034, i043, ...)
+  5. diag360.merge_outputs         (fusion des CSV, sauf --no-merge)
 
 Chaque module est exécuté avec gestion d'erreur indépendante : un échec
 sur un jeu d'indicateurs n'interrompt pas les suivants, mais le code de
@@ -31,7 +32,12 @@ import sys
 from logging import getLogger
 from pathlib import Path
 
-from diag360 import bpe_indicators, cartosante_indicators, tdf_indicators
+from diag360 import (
+    bpe_indicators,
+    cartosante_indicators,
+    solar_indicators,
+    tdf_indicators,
+)
 from diag360.paths import PROCESSED_DIR, ensure_dirs
 from diag360.utils.files import OUTPUT_FORMATS
 from diag360.utils.logger import configure_logging
@@ -42,6 +48,7 @@ logger = getLogger(__name__)
 MODULES = [
     ("bpe", bpe_indicators),
     ("cartosante", cartosante_indicators),
+    ("solar", solar_indicators),
     ("tdf", tdf_indicators),
 ]
 

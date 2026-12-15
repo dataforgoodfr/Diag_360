@@ -1,3 +1,5 @@
 /collectors/src/diag360/__pycache__
 /collectors/src/diag360/utils/__pycache__
 /collectors/data
+
+*.egg-info/

@@ -16,4 +16,4 @@
 | i110 | Évolution des actifs agricoles en 10 ans (2011–2022) | Territoires du futur | calcul | % | https://territoiresaufutur.org/carte?indicator=etp_agricole&scale=epci | https://territoiresaufutur.org/api/epcis/{siren} |
 | i171 | Nombre d’épiceries et supérettes par commune | INSEE | lecture directe | Nombre | https://statistiques-locales.insee.fr/#c=indicator&i=ds_bpe.facilities_b201_b202&s=2025&t=A01&view=map4 | https://api.insee.fr/melodi/data/DS_BPE?FACILITY_DOM=B&FACILITY_SDOM=B2&FACILITY_TYPE=B202&FACILITY_TYPE=B201&GEO=EPCI |
 | i174 | Nombre de commissariats de police et d’unités de gendarmerie par commune | INSEE | lecture directe | Nombre | https://statistiques-locales.insee.fr/#c=indicator&i=ds_bpe.facilities_a104_a140&s=2025&t=A01&view=map4 | https://api.insee.fr/melodi/data/DS_BPE?FACILITY_DOM=A&FACILITY_SDOM=A1&FACILITY_TYPE=A101&FACILITY_TYPE=A140&GEO=EPCI |
-
+| i176 | Puissance solaire installée par habitant | ODRÉ / Écolab | calcul | W/hab | — | https://data.gouv.fr/api/1/datasets/r/210519dc-432a-4365-b81b-bf87ac714732 |
