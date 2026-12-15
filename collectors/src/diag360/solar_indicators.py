@@ -8,6 +8,8 @@ Les communes absentes ne sont pas imputées à zéro. Les sommes partielles
 représentent la puissance recensée; un territoire sans données reste NaN.
 """
 
+import argparse
+
 import pandas as pd
 from diag360.paths import PROCESSED_DIR, RAW_DIR, ensure_dirs
 from diag360.utils.files import download_file, save_output
@@ -16,7 +18,34 @@ INDICATORS = {"i176": "Puissance solaire installée par habitant"}
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Calcule l'indicateur i176 à partir des données solaires communales."""
+    """Calcule la puissance solaire installée par habitant."""
+
+    parser = argparse.ArgumentParser(
+        description="Puissance solaire installée par habitant (W/hab)."
+    )
+
+    parser.add_argument(
+        "--commune",
+        action="store_true",
+        help="Calculer l'indicateur à la maille communale.",
+    )
+
+    parser.add_argument(
+        "indicator",
+        nargs="?",
+        choices=tuple(INDICATORS),
+        help=argparse.SUPPRESS,
+    )
+
+    parser.add_argument(
+        "-d",
+        "--debug",
+        action="store_true",
+        help=argparse.SUPPRESS,
+    )
+
+    args = parser.parse_args(argv)
+
     ensure_dirs()
 
     raw_dir = RAW_DIR
@@ -197,30 +226,61 @@ def main(argv: list[str] | None = None) -> None:
     print("Unmatched solar codes:", sorted(unmatched_solar["code_insee"]))
     print("Excluded solar power (MW):", unmatched_solar["puissance_solaire_mw"].sum())
 
-    # Merge and aggregate by EPCI/EPT (including full municipal population)
+    # Merge solar power with the territorial reference
     df_merged = df_epci.merge(
         df_solar_comm, on="code_insee", how="left", validate="many_to_one"
     )
 
-    df = (
-        df_merged.groupby("siren", as_index=False)
-        .agg(
-            puissance_solaire_mw=("puissance_solaire_mw", lambda x: x.sum(min_count=1)),
-            population=("pop_mun_commune", "sum"),
-        )
-        .rename(columns={"siren": "id_epci"})
-    )
+    if args.commune:
+        id_column = "code_insee"
+        expected_ids = reference_communes
+        output_dir = PROCESSED_DIR / "communes"
 
-    if (df["population"] <= 0).any():
-        raise ValueError("Invalid territorial population")
+        # Keep one record per municipality.
+        # For municipalities with multiple memberships, retain the
+        # Métropole du Grand Paris population rather than the EPT population.
+        multiple_memberships = df_merged.duplicated("code_insee", keep=False)
+
+        df = df_merged.loc[
+            ~multiple_memberships | df_merged["siren"].eq("200054781"),
+            ["code_insee", "puissance_solaire_mw", "pop_mun_commune"],
+        ].copy()
+
+        df = df.rename(columns={"pop_mun_commune": "population"})
+
+        # Per-capita indicators are undefined for uninhabited municipalities
+        df["population"] = df["population"].where(df["population"] > 0)
+
+        df = df.sort_values("code_insee")
+
+    else:
+        id_column = "id_epci"
+        expected_ids = set(df_epci["siren"])
+        output_dir = PROCESSED_DIR
+
+        # Aggregate by EPCI/EPT, including the full municipal population
+        df = (
+            df_merged.groupby("siren", as_index=False)
+            .agg(
+                puissance_solaire_mw=(
+                    "puissance_solaire_mw",
+                    lambda x: x.sum(min_count=1),
+                ),
+                population=("pop_mun_commune", "sum"),
+            )
+            .rename(columns={"siren": "id_epci"})
+        )
+
+        if (df["population"] <= 0).any():
+            raise ValueError("Invalid territorial population")
 
     df["puissance_solaire_w"] = df["puissance_solaire_mw"] * 1e6
     df["valeur_brute"] = df["puissance_solaire_w"] / df["population"]
     df["id_indicateur"] = indic
     df["annee"] = latest_date.year
 
-    # Check output coverage against territorial reference (no i073 dependency)
-    if df["id_epci"].duplicated().any() or set(df["id_epci"]) != set(df_epci["siren"]):
+    # Check output coverage against the selected geographical reference
+    if df[id_column].duplicated().any() or set(df[id_column]) != expected_ids:
         raise ValueError("Invalid output territorial coverage")
 
     if (df["valeur_brute"] < 0).any():
@@ -231,9 +291,11 @@ def main(argv: list[str] | None = None) -> None:
     print(df["valeur_brute"].describe())
 
     # Export standard Diag360 CSV
-    output_columns = ["id_epci", "id_indicateur", "valeur_brute", "annee"]
+    output_columns = [id_column, "id_indicateur", "valeur_brute", "annee"]
 
-    save_output(df[output_columns], PROCESSED_DIR / indic)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    save_output(df[output_columns], output_dir / indic)
 
 
 if __name__ == "__main__":
