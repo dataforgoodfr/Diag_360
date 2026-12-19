@@ -13,6 +13,7 @@ from diag360.paths import RAW_DIR, PROCESSED_DIR
 
 from logging import getLogger
 from diag360.utils.logger import configure_logging
+from diag360.utils.epcis import get_epcis_geojson
 
 
 INDICATEUR = "i175"
@@ -37,16 +38,16 @@ def main(argv: list[str] | None = None) -> pd.DataFrame:
 
     df = gpd.read_file(RAW_DIR / FILENAME_GEOJSON)
 
-    df_epci = gpd.read_file(RAW_DIR / "intercomunalites.geojson")
+    df_epci = get_epcis_geojson()
 
     # Correspondance des mailles avec les infos ECPI
     inter = gpd.overlay(df_epci, df, how="intersection", keep_geom_type=True)
 
     # Chaque zone ECPI contient plusieurs mailles, on prends la moyenne des valeurs
-    results = inter[["CODE_EPCI", "valeur"]].groupby("CODE_EPCI").mean()
+    results = inter[["epci", "valeur"]].groupby("epci").mean()
 
     results = results.reset_index()
-    results = results.rename(columns={"CODE_EPCI": "id_epci", "valeur": "valeur_brute"})
+    results = results.rename(columns={"epci": "id_epci", "valeur": "valeur_brute"})
 
     results["annee"] = 2024
     results["id_indicateur"] = "i175"

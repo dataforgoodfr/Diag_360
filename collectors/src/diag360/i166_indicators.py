@@ -6,14 +6,16 @@ Les données proviennent de https://www.data.gouv.fr/datasets/part-de-la-superfi
 Le script récupère les données, les nettoient et groupe les valeurs par epci avant de calculer la moyenne
 """
 
-import pandas as pd
 from logging import getLogger
-from diag360.utils.files import download_file, save_output
-from diag360.paths import RAW_DIR, PROCESSED_DIR
-from diag360.utils.logger import configure_logging
+
+import pandas as pd
+
+from diag360.paths import PROCESSED_DIR, RAW_DIR
 from diag360.utils.epcis import (
     get_epcis_names,
 )
+from diag360.utils.files import download_file, save_output
+from diag360.utils.logger import configure_logging
 
 # from diag360.utils.project import setup_dirs
 INDICATEUR = "i166"
@@ -39,7 +41,7 @@ def main(argv: list[str] | None = None) -> pd.DataFrame:
     Les données sont enregistrées par commune, on fait donc un regroupement par EPCI
     """
 
-    dl = download_file(
+    download_file(
         "https://www.data.gouv.fr/api/1/datasets/r/813fd023-0234-4856-8ecf-b5199a4e5f7f",
         RAW_DIR,
         FILENAME_CSV,

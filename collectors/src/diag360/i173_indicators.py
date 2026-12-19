@@ -6,14 +6,15 @@ Les données proviennent de https://www.data.gouv.fr/datasets/base-nationale-de-
 Le script télécharge une archive zip contenant plusieurs fichiers csv, après extraction on utilise le fichier ddrm qui contient les différents risques pour chaque commune
 """
 
+from logging import getLogger
+
 import pandas as pd
 
-from diag360.utils.files import download_file, extract_zip, save_output
+from diag360.paths import PROCESSED_DIR, RAW_DIR
 from diag360.utils.epcis import (
     get_epcis_names,
 )
-from diag360.paths import RAW_DIR, PROCESSED_DIR
-from logging import getLogger
+from diag360.utils.files import download_file, extract_zip, save_output
 from diag360.utils.logger import configure_logging
 
 INDICATEUR = "i173"
@@ -65,7 +66,7 @@ def main(argv: list[str] | None = None) -> pd.DataFrame:
     Télécharge les données GASPAR et utilise le fichier ddrm pour obtenir le nombre moyens de risques
     """
 
-    dl = download_file(
+    download_file(
         "https://www.data.gouv.fr/api/1/datasets/r/d6fb9e18-b66b-499c-8284-46a3595579cc",
         RAW_DIR,
         FILENAME_ZIP,
@@ -75,7 +76,7 @@ def main(argv: list[str] | None = None) -> pd.DataFrame:
 
     # On utilise le fichier ddrm qui contient les risques pour chaque commune
     df = pd.read_csv(
-        list(RAW_DIR.glob("ddrm_*"))[0],
+        next(iter(RAW_DIR.glob("ddrm_*"))),
         delimiter=";",
         dtype={"cod_commune": str, "siren": int},
     )
@@ -110,7 +111,7 @@ def main(argv: list[str] | None = None) -> pd.DataFrame:
 
     results["annee"] = 2026
     results["id_indicateur"] = INDICATEUR
-    # Arrondi au plus proche et conversion en int car il s'agit d'un nombre de jours
+    # Arrondi au plus proche et conversion en int car il s'agit d'un nombre de risques
     results.valeur_brute = results.valeur_brute.round().apply(int)
 
     file_results = f"{INDICATEUR}.csv"
