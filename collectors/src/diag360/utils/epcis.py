@@ -20,7 +20,7 @@ def get_epcis_names():
     )
     logger.info("Fichier lu: %s avec %d lignes.", file_path, len(df_epci))
     df_epci = (
-        df_epci[["dept_epci", "siren", "epci_nom", "code_insee"]]
+        df_epci[["dept_epci", "siren", "epci_nom", "code_insee", "nom"]]
         .drop_duplicates()
         .rename(columns={"dept_epci": "dept"})
     )
