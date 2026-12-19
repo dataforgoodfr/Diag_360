@@ -30,6 +30,7 @@ Chaque famille d'indicateurs a son entry point, plus deux commandes transverses 
 uv run diag360-bpe                      # indicateurs BPE (i171, i174)
 uv run diag360-cartosante               # indicateurs APL Cartosanté (i064, i067, i068, i069)
 uv run diag360-tdf                      # indicateurs Territoires du Futur (i034, i043, i044, i049, i054, i085, i108, i110)
+uv run diag360-odt                      # indicateurs Observatoire des Territoires
 
 uv run diag360-run-all                  # tous les indicateurs + fusion
 uv run diag360-run-all i171 i064        # sélection (routée vers le bon module)
@@ -95,6 +96,7 @@ src/diag360/
 ├─ bpe_indicators.py           # config BPE (INDICATORS) + CLI
 ├─ cartosante_indicators.py    # config Cartosanté + CLI
 ├─ tdf_indicators.py           # config Territoires du Futur + CLI
+├─ odt_indicators.py           # config Observatoire des Territoires + CLI
 ├─ merge_indicators.py         # fusion + CLI
 ├─ run_all.py                  # orchestration + fusion
 └─ utils/
